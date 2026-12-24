@@ -55,7 +55,7 @@ export const AuthPage: React.FC = () => {
     if (mode !== 'splash') return;
     const t = setTimeout(() => {
       setMode(hasSeenOnboarding ? 'login' : 'onboarding');
-    }, 1100);
+    }, 1350);
     return () => clearTimeout(t);
   }, [mode, hasSeenOnboarding]);
 
@@ -76,14 +76,19 @@ export const AuthPage: React.FC = () => {
 
   if (mode === 'splash') {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#059669] via-[#047857] to-[#1e1b4b] px-6 text-center text-white">
-        <div className="mb-5 rounded-3xl bg-white p-5 shadow-2xl animate-fade-in">
-          <img src="/images/igc-logo.png" alt="Infinity Gymnastics Club" className="h-20 w-auto object-contain" />
+      <div className="relative flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#059669] via-[#047857] to-[#064e3b] px-6 text-center text-white overflow-hidden">
+        <div className="relative mb-5 animate-splash-logo">
+          <span className="absolute -inset-3 rounded-[32px] bg-white/15 animate-ping" />
+          <div className="relative rounded-3xl bg-white p-5 shadow-2xl">
+            <img src="/images/igc-logo.png" alt="Infinity Gymnastics Club" className="h-20 w-auto object-contain" />
+          </div>
         </div>
-        <h1 className="text-xl font-extrabold tracking-tight">Infinity Gymnastics Club</h1>
-        <p className="mt-1 text-xs text-emerald-200">El Paso, Texas • Parent Portal</p>
-        <div className="mt-8 h-1 w-24 overflow-hidden rounded-full bg-white/20">
-          <div className="h-full w-2/3 animate-pulse rounded-full bg-white" />
+        <h1 className="text-xl font-extrabold tracking-tight animate-fade-in">
+          Infinity Gymnastics Club
+        </h1>
+        <p className="mt-1 text-xs text-emerald-100 animate-fade-in">El Paso, Texas • Parent Portal</p>
+        <div className="mt-8 h-1.5 w-32 overflow-hidden rounded-full bg-white/20">
+          <div className="h-full rounded-full bg-white animate-splash-bar" />
         </div>
       </div>
     );
@@ -93,12 +98,13 @@ export const AuthPage: React.FC = () => {
     const current = ONBOARDING_SLIDES[slide];
     const Icon = current.icon;
     return (
-      <div className="flex h-full flex-col bg-white">
+      <div className="flex h-full flex-col bg-white overflow-hidden">
         <div className="relative h-[52%] w-full overflow-hidden bg-slate-900">
           <img
+            key={`img-${slide}`}
             src={current.image}
             alt={current.title}
-            className="h-full w-full object-cover opacity-90"
+            className="h-full w-full object-cover opacity-90 animate-ken-burns"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/20" />
           <button
@@ -107,11 +113,11 @@ export const AuthPage: React.FC = () => {
               completeOnboarding();
               setMode('login');
             }}
-            className="absolute top-4 right-4 rounded-full bg-black/40 backdrop-blur px-3 py-1 text-xs font-semibold text-white cursor-pointer"
+            className="absolute top-5 right-5 rounded-full bg-black/45 backdrop-blur px-3.5 py-1 text-xs font-semibold text-white cursor-pointer"
           >
             Skip
           </button>
-          <div className="absolute bottom-4 left-5 right-5 flex items-center gap-2 text-white">
+          <div key={`badge-${slide}`} className="absolute bottom-4 left-5 right-5 flex items-center gap-2 text-white animate-fade-in">
             <div className="h-9 w-9 rounded-xl bg-[#059669] flex items-center justify-center shadow">
               <Icon className="h-5 w-5" />
             </div>
@@ -122,7 +128,7 @@ export const AuthPage: React.FC = () => {
         </div>
 
         <div className="flex flex-1 flex-col justify-between p-6 safe-bottom">
-          <div>
+          <div key={`text-${slide}`} className="animate-push">
             <h2 className="text-xl font-extrabold text-slate-900 leading-snug">{current.title}</h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">{current.desc}</p>
           </div>

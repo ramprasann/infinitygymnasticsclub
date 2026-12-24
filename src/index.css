@@ -72,6 +72,61 @@
   animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes splashLogo {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-splash-logo {
+  animation: splashLogo 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes splashBar {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-splash-bar {
+  animation: splashBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurns 6s ease-out forwards;
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-bar-grow {
+  transform-origin: left;
+  animation: barGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

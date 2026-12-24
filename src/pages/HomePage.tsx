@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Award,
   Calendar,
   ChevronRight,
   Clock,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card } from '@/components/ui/primitives';
+import { ProgressRing } from '@/components/ui/Visuals';
 import { useApp } from '@/context/AppContext';
 import { EVENTS_LIST, OFFICIAL_BANNERS, PROGRAMS, SCHEDULE_SLOTS } from '@/data/igcData';
 import { formatCurrency } from '@/lib/utils';
@@ -33,6 +33,7 @@ export const HomePage: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [bannerIdx, setBannerIdx] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -227,7 +228,17 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Compact Swipeable Banner Carousel (Official IGC Photos) */}
-      <div className="relative overflow-hidden rounded-2xl shadow-sm bg-slate-900">
+      <div
+        className="relative overflow-hidden rounded-2xl shadow-sm bg-slate-900 touch-pan-y"
+        onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchStartX === null) return;
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (diff > 40) setBannerIdx((i) => (i + 1) % OFFICIAL_BANNERS.length);
+          else if (diff < -40) setBannerIdx((i) => (i - 1 + OFFICIAL_BANNERS.length) % OFFICIAL_BANNERS.length);
+          setTouchStartX(null);
+        }}
+      >
         <div
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${bannerIdx * 100}%)` }}
@@ -461,16 +472,14 @@ export const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Gymnast Progress Summary */}
+      {/* Gymnast Progress Summary with Animated Ring */}
       {activeGymnast && (
         <Card onClick={() => navigate('/gymnasts')} className="p-3.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center">
-                <Award className="h-4.5 w-4.5" />
-              </div>
-              <div>
-                <h3 className="text-xs font-extrabold text-slate-900">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <ProgressRing percent={skillPct} size={50} strokeWidth={5} />
+              <div className="min-w-0">
+                <h3 className="text-xs font-extrabold text-slate-900 truncate">
                   {activeGymnast.firstName}’s Skill Progress
                 </h3>
                 <p className="text-[11px] text-slate-500">
@@ -478,13 +487,7 @@ export const HomePage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="text-sm font-extrabold text-[#059669]">{skillPct}%</span>
-          </div>
-          <div className="mt-2.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#10b981] to-[#047857] transition-all"
-              style={{ width: `${skillPct}%` }}
-            />
+            <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
           </div>
         </Card>
       )}

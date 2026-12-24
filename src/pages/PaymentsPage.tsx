@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, BottomSheet, Button, Card } from '@/components/ui/primitives';
+import { ProgressRing } from '@/components/ui/Visuals';
 import { useApp } from '@/context/AppContext';
 import { downloadSampleReceipt, formatCurrency } from '@/lib/utils';
 import type { Invoice } from '@/types';
@@ -67,16 +68,31 @@ export const PaymentsPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Balance Summary */}
-      <Card className="p-3.5 flex items-center justify-between">
-        <div>
-          <p className="text-[11px] font-semibold text-slate-500">Total Outstanding Balance</p>
-          <p className="text-xl font-extrabold text-slate-900">{formatCurrency(totalDue)}</p>
-        </div>
-        <Badge variant={totalDue > 0 ? 'rose' : 'green'}>
-          {totalDue > 0 ? 'Action Needed' : 'All Paid'}
-        </Badge>
-      </Card>
+      {/* Balance Summary with Animated Paid Ratio Ring */}
+      {(() => {
+        const totalAll = invoices.reduce((s, i) => s + i.amount, 0);
+        const paidTotal = invoices
+          .filter((i) => i.status === 'Paid')
+          .reduce((s, i) => s + i.amount, 0);
+        const paidPct = totalAll > 0 ? Math.round((paidTotal / totalAll) * 100) : 100;
+        return (
+          <Card className="p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <ProgressRing percent={paidPct} size={48} strokeWidth={5} />
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Outstanding Balance</p>
+                <p className="text-lg font-extrabold text-slate-900">{formatCurrency(totalDue)}</p>
+                <p className="text-[10px] text-slate-400">
+                  {formatCurrency(paidTotal)} paid of {formatCurrency(totalAll)}
+                </p>
+              </div>
+            </div>
+            <Badge variant={totalDue > 0 ? 'rose' : 'green'}>
+              {totalDue > 0 ? 'Action Needed' : 'All Paid'}
+            </Badge>
+          </Card>
+        );
+      })()}
 
       {/* Invoices List */}
       <div className="space-y-2.5">

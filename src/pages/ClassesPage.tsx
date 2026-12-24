@@ -180,7 +180,7 @@ export const ClassesPage: React.FC = () => {
 
       {/* EXPLORE TAB */}
       {tab === 'explore' && (
-        <div className="space-y-3">
+        <div key="explore" className="space-y-3 animate-fade-in">
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 border border-slate-100 shadow-sm">
             <Search className="h-4 w-4 text-slate-400" />
             <input
@@ -310,7 +310,7 @@ export const ClassesPage: React.FC = () => {
 
       {/* MY CLASSES TAB */}
       {tab === 'my-classes' && (
-        <div className="space-y-3">
+        <div key="my-classes" className="space-y-3 animate-fade-in">
           <div className="rounded-2xl bg-blue-50 border border-blue-100 p-3 flex items-start gap-2">
             <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
             <p className="text-[11px] text-blue-900 leading-relaxed">
@@ -391,7 +391,41 @@ export const ClassesPage: React.FC = () => {
 
       {/* CALENDAR TAB */}
       {tab === 'calendar' && (
-        <div className="space-y-3">
+        <div key="calendar" className="space-y-3 animate-fade-in">
+          {/* Weekly Schedule Activity Mini Chart */}
+          <Card className="p-3">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-extrabold text-slate-700">Weekly Class Density</span>
+              <span className="text-[10px] font-semibold text-[#059669]">{SCHEDULE_SLOTS.length} Published Groups</span>
+            </div>
+            <div className="grid grid-cols-6 gap-1.5 items-end h-12">
+              {DAYS.map((d) => {
+                const count = SCHEDULE_SLOTS.filter((s) => s.day === d).length;
+                const hPct = Math.max(20, Math.min(100, count * 32));
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => {
+                      setCalView('daily');
+                      setSelectedDay(d);
+                    }}
+                    className="flex flex-col items-center gap-1 h-full justify-end cursor-pointer"
+                  >
+                    <div className="w-full rounded-t-md bg-emerald-100 overflow-hidden flex items-end h-8">
+                      <div
+                        className={`w-full rounded-t-md animate-bar-grow ${
+                          calView === 'daily' && selectedDay === d ? 'bg-[#059669]' : 'bg-emerald-500/80'
+                        }`}
+                        style={{ height: `${hPct}%` }}
+                      />
+                    </div>
+                    <span className="text-[9px] font-bold text-slate-500">{d.slice(0, 3)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
           <div className="flex items-center justify-between gap-2">
             <div className="flex rounded-xl bg-white p-1 border border-slate-200">
               {(['daily', 'weekly', 'monthly'] as CalView[]).map((v) => (

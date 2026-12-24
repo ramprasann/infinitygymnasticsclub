@@ -15,6 +15,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Badge, BottomSheet, Button, Card, Input } from '@/components/ui/primitives';
+import { AnimatedStatBar, ProgressRing } from '@/components/ui/Visuals';
 import { useApp } from '@/context/AppContext';
 import { PROGRAMS } from '@/data/igcData';
 import type { ProgramCategory } from '@/types';
@@ -306,6 +307,40 @@ export const GymnastsPage: React.FC = () => {
 
           {subTab === 'skills' && (
             <div className="space-y-3">
+              {/* Animated Skill Mastery & Apparatus Chart */}
+              <Card className="p-3.5 space-y-3">
+                <div className="flex items-center gap-3">
+                  <ProgressRing
+                    percent={
+                      activeGymnast.skills.length > 0
+                        ? Math.round(
+                            (activeGymnast.skills.filter((s) => s.status === 'Mastered').length /
+                              activeGymnast.skills.length) *
+                              100,
+                          )
+                        : 0
+                    }
+                    size={54}
+                    strokeWidth={5}
+                  />
+                  <div>
+                    <p className="text-xs font-extrabold text-slate-900">Skill Mastery Overview</p>
+                    <p className="text-[11px] text-slate-500">
+                      {activeGymnast.skills.filter((s) => s.status === 'Mastered').length} of{' '}
+                      {activeGymnast.skills.length} skills mastered
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-1">
+                  {(['Vault', 'Bars', 'Beam', 'Floor'] as const).map((app) => {
+                    const list = activeGymnast.skills.filter((s) => s.apparatus === app);
+                    if (list.length === 0) return null;
+                    const done = list.filter((s) => s.status === 'Mastered').length;
+                    return <AnimatedStatBar key={app} label={app} value={done} max={list.length} />;
+                  })}
+                </div>
+              </Card>
+
               <div className="rounded-2xl bg-slate-100 border border-slate-200 px-3 py-2 flex items-center gap-2 text-[11px] text-slate-700">
                 <Lock className="h-3.5 w-3.5 text-[#059669] shrink-0" />
                 <span>
@@ -354,6 +389,28 @@ export const GymnastsPage: React.FC = () => {
 
           {subTab === 'attendance' && (
             <div className="space-y-3">
+              {activeGymnast.attendance.length > 0 && (
+                <Card className="p-3.5 flex items-center gap-3">
+                  <ProgressRing
+                    percent={Math.round(
+                      (activeGymnast.attendance.filter((a) => a.status === 'Present').length /
+                        activeGymnast.attendance.length) *
+                        100,
+                    )}
+                    size={50}
+                    strokeWidth={5}
+                  />
+                  <div>
+                    <p className="text-xs font-extrabold text-slate-900">Attendance Rate</p>
+                    <p className="text-[11px] text-slate-500">
+                      {activeGymnast.attendance.filter((a) => a.status === 'Present').length} Present
+                      • {activeGymnast.attendance.filter((a) => a.status === 'Excused').length}{' '}
+                      Excused
+                    </p>
+                  </div>
+                </Card>
+              )}
+
               <Button className="w-full" variant="outline" onClick={() => setAbsenceOpen(true)}>
                 <CalendarX2 className="h-4 w-4 text-[#ff5136]" /> Report Absence / Request Makeup
               </Button>

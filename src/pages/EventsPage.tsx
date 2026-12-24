@@ -153,7 +153,7 @@ export const EventsPage: React.FC = () => {
       </div>
 
       {tab === 'discover' && (
-        <div className="space-y-3">
+        <div key="discover" className="space-y-3 animate-fade-in">
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {CATEGORIES.map((c) => (
               <button
@@ -217,7 +217,7 @@ export const EventsPage: React.FC = () => {
       )}
 
       {tab === 'my-events' && (
-        <div className="space-y-2.5">
+        <div key="my-events" className="space-y-2.5 animate-fade-in">
           {eventRegistrations.length === 0 ? (
             <Card className="p-6 text-center text-xs text-slate-500">
               No event or camp registrations yet.

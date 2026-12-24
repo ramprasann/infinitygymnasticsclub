@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, CheckCircle2, AlertCircle, Info, Maximize2, Smartphone } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { CurvedBottomNav } from './CurvedBottomNav';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ export const MobileShell: React.FC<{
   const [phoneFrame, setPhoneFrame] = useState(true);
   const { unreadNotifications, toast } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const innerContent = (
     <div className="relative flex h-full w-full flex-col bg-[#f5f6fa] text-slate-900 overflow-hidden">
@@ -63,7 +64,9 @@ export const MobileShell: React.FC<{
       {/* Scrollable Screen Body (portal root keeps top & bottom navbars visible) */}
       <div id="mobile-portal-root" className="relative flex-1 flex flex-col overflow-hidden">
         <main className={cn('flex-1 overflow-y-auto overflow-x-hidden', !hideNav && 'pb-2')}>
-          {children}
+          <div key={location.pathname} className={cn('animate-fade-in', hideNav ? 'h-full' : 'min-h-full')}>
+            {children}
+          </div>
         </main>
       </div>
 
